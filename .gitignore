@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# 编辑器 / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Claude Code 本地状态（含会话设置，不应公开）
+.claude/
+
+# 日志
+*.log
+
+# 临时备份
+*.bak
+*.tmp

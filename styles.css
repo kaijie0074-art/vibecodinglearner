@@ -1,0 +1,2532 @@
+/* =========================================================================
+   Vibe Coding 学习手册 · 全局样式
+   阶段 0：只定义 CSS 变量、reset、全局排版、顶部细条、Footer、容器骨架
+   不写任何具体章节样式（心法 / 起手式 / 工具箱 / 流程 / 终极版均在后续阶段）
+   ========================================================================= */
+
+
+/* -------------------------------------------------------------------------
+   1. 设计 token：所有颜色、字体、字号、间距、布局尺寸集中在 :root
+   后续任何样式想调整品牌色或字号，只改这里，不改散落的具体值
+   ------------------------------------------------------------------------- */
+:root {
+  /* —— 颜色 —— */
+  --bg:          #FAFAF7;   /* 主背景，暖白 */
+  --bg-elevated: #FFFFFF;   /* 卡片背景，纯白形成微对比 */
+  --ink:         #111111;   /* 主文字 */
+  --ink-soft:    #6B6B68;   /* 次要文字 / 说明 */
+  --ink-faint:   #9E9C97;   /* 占位符 / 极弱文字 */
+  --rule:        #E5E3DD;   /* 分割线 / 卡片边框 */
+  --accent:      #C8472B;   /* 暖红，强调色，全站只在 3~6 处出现 */
+
+  /* —— 字体族（带本地与系统回退栈，下载完成前不会落到难看的字体上） —— */
+  --font-display: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  --font-body:    'Noto Sans SC', 'Source Han Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-accent:  'Fraunces', 'Times New Roman', Georgia, serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* —— 字号 / 行距 —— */
+  --text-base:        17px;   /* 正文基础字号（桌面） */
+  --text-base-mobile: 16px;   /* 正文基础字号（移动） */
+  --text-small:       14px;   /* 顶部条 / Footer 这类小字 */
+  --line-height:      1.8;    /* 中文长文阅读需要更大行距 */
+
+  /* —— 内容主轴宽度（永远不超过 720px，正文最大宽度的硬约束） —— */
+  --measure: 720px;
+
+  /* —— 间距系统：统一用 4 的倍数，命名 space-1 / 2 / 3 …… —— */
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:  16px;
+  --space-4:  24px;
+  --space-5:  32px;
+  --space-6:  48px;
+  --space-8:  80px;
+  --space-12: 120px;
+  --space-16: 160px;
+
+  /* —— 顶部条高度（用作 sticky 高度 + 锚点 scroll-margin 计算） —— */
+  --topbar-height: 56px;
+}
+
+
+/* -------------------------------------------------------------------------
+   2. 极简 reset：把浏览器默认样式抹平，避免它们干扰排版
+   ------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;   /* 让 width 包含 padding/border，否则布局算不准 */
+}
+
+html,
+body,
+h1, h2, h3, h4, h5, h6,
+p, ul, ol, figure, blockquote {
+  margin: 0;
+  padding: 0;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+}
+
+
+/* -------------------------------------------------------------------------
+   3. 根元素 + body：全局字体、底色、行距、平滑滚动
+   ------------------------------------------------------------------------- */
+html {
+  scroll-behavior: smooth;          /* 锚点跳转自动平滑滚动 */
+  scroll-padding-top: var(--topbar-height); /* 跳转时给顶部条留出空间，避免被遮挡 */
+  -webkit-text-size-adjust: 100%;   /* 防止 iOS 横屏时自动放大字号 */
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--line-height);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;            /* 让 footer 永远贴底 */
+}
+
+
+/* -------------------------------------------------------------------------
+   4. 容器：内容主轴居中，最大宽度 720px
+   .measure 是「正文段落容器」的统一类名
+   ------------------------------------------------------------------------- */
+.measure {
+  max-width: var(--measure);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--space-4);     /* 左右 24px 安全边，避免贴边 */
+  padding-right: var(--space-4);
+}
+
+
+/* -------------------------------------------------------------------------
+   5. 顶部细条 .topbar
+   - sticky 粘在顶部
+   - 底边一条 --rule 细线
+   - 高度约 56px
+   - 三段式：左编号档案 / 中站名 / 右锚点导航
+   ------------------------------------------------------------------------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule);
+  height: var(--topbar-height);
+  font-size: var(--text-small);
+}
+
+.topbar-inner {
+  height: 100%;
+  max-width: 1200px;                 /* 顶部条比正文略宽，让导航靠右舒展 */
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+/* 左：编号档案。Fraunces Italic，唯一允许出现暖红的位置之一 */
+.topbar-archive {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.topbar-archive__no {
+  color: var(--accent);              /* 「№ 001」用强调色 */
+  font-weight: 500;
+}
+.topbar-archive__sep {
+  margin: 0 var(--space-2);
+  color: var(--ink-faint);
+}
+
+/* 中：站名 */
+.topbar-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* 右：锚点导航 */
+.topbar-nav {
+  display: flex;
+  gap: var(--space-4);
+}
+.topbar-nav a {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  transition: color 300ms ease;
+}
+.topbar-nav a:hover,
+.topbar-nav a:focus-visible {
+  color: var(--ink);
+}
+
+
+/* -------------------------------------------------------------------------
+   6. 主体容器
+   .main 撑满空间，把 footer 推到底；具体节距交给各 section 自己控制
+   ------------------------------------------------------------------------- */
+.main {
+  flex: 1;                           /* 撑满，把 footer 推到底 */
+}
+
+
+/* -------------------------------------------------------------------------
+   7. Footer
+   - 顶部一条 --rule 线
+   - 大量留白
+   - 字号小、颜色 --ink-soft
+   - 编号小字用 Fraunces Italic
+   ------------------------------------------------------------------------- */
+.footer {
+  border-top: 1px solid var(--rule);
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-8);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.footer-inner {
+  text-align: center;
+}
+
+.footer-line {
+  margin-bottom: var(--space-2);
+}
+.footer-line:last-child {
+  margin-bottom: 0;
+}
+
+.footer-feedback {
+  font-family: var(--font-mono);
+  color: var(--ink);
+}
+
+.footer-archive {
+  font-family: var(--font-accent);
+  font-style: italic;
+  color: var(--ink-faint);
+  margin-top: var(--space-3);
+  letter-spacing: 0.05em;
+}
+
+
+/* -------------------------------------------------------------------------
+   8. 聚焦可见：键盘 Tab 时给清晰轮廓
+   ------------------------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+
+/* -------------------------------------------------------------------------
+   9. 响应式：移动端断点
+   ------------------------------------------------------------------------- */
+
+/* Mobile：< 640px，字号下调、章节间距压缩、隐藏右侧锚点导航 */
+@media (max-width: 639px) {
+  body {
+    font-size: var(--text-base-mobile);
+  }
+
+  .topbar-nav {
+    display: none;                   /* 移动端先隐藏锚点导航，后续阶段再做更紧凑的版本 */
+  }
+
+  .topbar-title {
+    font-size: 14px;
+  }
+
+  .main {
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-8);
+  }
+}
+
+/* 窄一点的桌面端：≥ 640 且 < 1024，依然单列 */
+@media (min-width: 640px) and (max-width: 1023px) {
+  /* 当前阶段无需特殊调整，占位 */
+}
+
+
+/* -------------------------------------------------------------------------
+   10. 尊重「减少动效」偏好：关闭所有动画与过渡
+   ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+
+/* =========================================================================
+   阶段 1 · Hero + 章一 心法
+   只增不改：以下样式不动阶段 0 已确认的 :root / topbar / footer
+   ========================================================================= */
+
+
+/* -------------------------------------------------------------------------
+   11. 通用：章节入场淡入动画
+   说明：把 .hero 与 .chapter 当作"段落级容器"，一进入页面就慢淡入
+        位移极小（4px），符合"慢、少、静"的动效原则
+        prefers-reduced-motion 已在第 10 节统一关闭
+   ------------------------------------------------------------------------- */
+@keyframes vc-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* -------------------------------------------------------------------------
+   12. Hero 区域
+   - 占据首屏视觉重心
+   - 桌面端上下留白 120px，移动端 80px
+   - 内部走 .measure 主轴宽度（720px）
+   ------------------------------------------------------------------------- */
+.hero {
+  padding-top: var(--space-12);
+  padding-bottom: var(--space-12);
+  animation: vc-fade-in 800ms ease-out both;   /* 入场淡入 */
+}
+
+.hero-inner {
+  /* measure 已给最大宽度与水平 padding，这里只补垂直内部排版 */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);                          /* Hero 各块之间默认 32px */
+}
+
+/* 三行 meta：Fraunces Italic 小字，灰色，横向铺开 */
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+  margin-bottom: var(--space-2);
+}
+.hero-meta__key {
+  color: var(--ink-faint);                      /* key 比 value 更弱 */
+  margin-right: 2px;
+}
+
+/* 英文 kicker：极小字，灰色，全大写感由原文给出 */
+.hero-kicker {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+  letter-spacing: 0.16em;
+  margin-bottom: var(--space-2);
+}
+
+/* 主标题：宋体 900，最大字号；用 clamp 让桌面/移动端平滑过渡 */
+.hero-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  /* 桌面 ~ 56px，移动 ~ 36px。clamp 三段：最小 / 视口流体 / 最大 */
+  font-size: clamp(36px, 6vw, 56px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+/* 副标题：黑体常规，灰色，长行距，2~3 行说明性文字 */
+.hero-lead {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.8;
+  color: var(--ink-soft);
+  max-width: 36em;                              /* 单段长度限制 */
+}
+
+/* 宣言式引用：左侧 4px 暖红竖线（强调色出现位置之一）+ 宋体 + 大引号气质 */
+.hero-quote {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.6;
+  color: var(--ink);
+  border-left: 4px solid var(--accent);         /* 强调色 · 1 / 6 */
+  padding-left: var(--space-4);
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+/* 滚动提示：极小字 + 向下箭头 SVG，灰色 */
+.hero-scrollhint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-size: var(--text-small);
+  color: var(--ink-faint);
+  letter-spacing: 0.08em;
+  margin-top: var(--space-4);
+  align-self: flex-start;
+  transition: color 300ms ease;
+}
+.hero-scrollhint:hover,
+.hero-scrollhint:focus-visible {
+  color: var(--ink-soft);
+}
+.hero-scrollhint__arrow {
+  /* 极弱的呼吸下沉动画，提示「往下读」 */
+  animation: vc-arrow-bounce 2400ms ease-in-out infinite;
+}
+@keyframes vc-arrow-bounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(3px); }
+}
+
+
+/* -------------------------------------------------------------------------
+   13. 章节通用容器 .chapter
+   - 章节之间垂直留白：桌面 120px，移动 80px
+   - 锚点 scroll-margin-top 由 html 上的 scroll-padding-top 统一接管
+   - 入场淡入动画（与 Hero 同一支 @keyframes）
+   ------------------------------------------------------------------------- */
+.chapter {
+  padding-top: var(--space-12);
+  padding-bottom: var(--space-12);
+  animation: vc-fade-in 800ms ease-out both;
+}
+
+.chapter-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);                          /* 默认块距 32px */
+}
+
+/* 章节头：kicker + 中文标题 */
+.chapter-head {
+  margin-bottom: var(--space-3);                /* 标题与正文之间约 1.5em 由整体节奏给出 */
+}
+.chapter-kicker {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+  letter-spacing: 0.16em;
+  margin-bottom: var(--space-3);
+}
+
+/* 章节大标题：宋体 900，左侧带一个暖红"一" */
+.chapter-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(30px, 4.2vw, 40px);
+  line-height: 1.2;
+  color: var(--ink);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+/* 暖红章节编号「一」(强调色出现位置之一) */
+.chapter-no {
+  color: var(--accent);                         /* 强调色 · 2 / 6 */
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.85em;                            /* 比正标题略小一点 */
+}
+.chapter-name {
+  /* 主名沿用默认主色 */
+}
+
+/* 章节引导段 */
+.chapter-lead {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.85;
+  color: var(--ink-soft);
+  max-width: 36em;
+}
+
+
+/* -------------------------------------------------------------------------
+   14. 心法 · 抽卡 vs 协作 双列对比
+   - 桌面：两列等宽 Grid
+   - 移动：单列堆叠
+   - 卡片：白底 + 1px --rule 边框，内边距 32px
+   ------------------------------------------------------------------------- */
+.mindset-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.mindset-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* 卡片顶部一行 label：图标 + 文字 */
+.mindset-card__label {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--rule);          /* label 与要点之间一条淡分隔 */
+}
+
+/* 左卡（抽卡）label 整行用 --ink-faint 弱化 */
+.mindset-card--bad .mindset-card__label {
+  color: var(--ink-faint);
+}
+/* 右卡（协作）label 用主色 --ink，给"正面"重量感 */
+.mindset-card--good .mindset-card__label {
+  color: var(--ink);
+}
+
+/* 图标：✕ / ✓ 都不能用强调色（按硬约束）；用与 label 同色 */
+.mindset-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-family: var(--font-accent);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* 要点列表：去掉默认 bullet，用一根短横作引导 */
+.mindset-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: 16px;
+  line-height: 1.75;
+}
+.mindset-list li {
+  position: relative;
+  padding-left: var(--space-4);
+  color: var(--ink);
+}
+/* 自定义"引导符"：短横线，颜色比正文弱 */
+.mindset-list li::before {
+  content: '─';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--ink-faint);
+}
+
+/* 左卡片要点：整体降权（颜色更淡），让"协作式"在视觉上更重 */
+.mindset-card--bad .mindset-list li {
+  color: var(--ink-soft);
+}
+
+
+/* -------------------------------------------------------------------------
+   15. 章一 · 总结引用 + 收尾一句
+   ------------------------------------------------------------------------- */
+.chapter-summary {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.7;
+  color: var(--ink);
+  text-align: left;
+  padding: var(--space-4) 0;
+  margin-top: var(--space-5);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.chapter-summary-tail {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--ink-soft);
+  text-align: right;
+  margin-top: var(--space-3);
+  letter-spacing: 0.02em;
+}
+
+
+/* -------------------------------------------------------------------------
+   16. 响应式补丁：移动端
+   ------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  /* 章节垂直留白压缩到 80px */
+  .hero,
+  .chapter {
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-8);
+  }
+
+  /* 心法两列堆叠为单列 */
+  .mindset-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Hero 副标题字号略降，避免移动端过挤 */
+  .hero-lead {
+    font-size: 16px;
+  }
+
+  /* 引用块字号也略降 */
+  .hero-quote {
+    font-size: 19px;
+    padding-left: var(--space-3);
+  }
+
+  /* 章节标题的「一」与中文之间间距收紧 */
+  .chapter-title {
+    gap: var(--space-2);
+  }
+}
+
+
+/* =========================================================================
+   阶段 2 · 章二 起手式 + localStorage（交互核心 1）
+   只增不改：以下样式不动阶段 0 / 1 已确认的任何规则
+   ========================================================================= */
+
+
+/* -------------------------------------------------------------------------
+   17. 起手式 · 表单容器与字段
+   设计意图：四组字段纵向堆叠，间距 32px；每组内部 label 与 textarea 之间 8px。
+   输入框走等宽字体，暗示「这是要喂给机器的输入」。
+   ------------------------------------------------------------------------- */
+
+/* 整个 form 容器 */
+.forge {
+  display: grid;
+  gap: var(--space-5);                            /* 四个字段之间 32px */
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+/* 单字段：label + textarea 的纵向组 */
+.forge-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);                            /* label 与输入框之间 8px */
+}
+
+/* label 行：数字编号（Fraunces Italic，灰）+ 中文文字（黑体，主色）基线对齐 */
+.forge-label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  cursor: pointer;                                /* 提示用户 label 可点：点 label 会聚焦输入框 */
+}
+.forge-label__no {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--ink-faint);                        /* 比次要文字更弱，与 №档案系统呼应 */
+  letter-spacing: 0.08em;
+}
+.forge-label__text {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+
+/* 输入框：本阶段的样式重头戏
+   - 等宽字体（JetBrains Mono），暗示「机器输入」
+   - 1px 普通边框 + 2px 底边（聚焦时底边变暖红，整体边框保持中性）
+   - field-sizing: content 让现代浏览器自动随内容展高；老浏览器走 JS 兜底 */
+.forge-input {
+  width: 100%;
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 16px;                                /* 略大于正文且 ≥ 16，避免 iOS 自动放大 */
+  line-height: 1.7;
+  color: var(--ink);
+  background: var(--bg-elevated);                 /* 纯白，与暖白底拉开微差 */
+  border: 1px solid var(--rule);
+  border-bottom: 2px solid var(--rule);           /* 底边比其他边略厚，留给聚焦态变色 */
+  border-radius: 0;                               /* 保持几何方正 */
+  padding: var(--space-3);
+  resize: none;                                   /* 关闭右下角拉手；高度由 field-sizing / JS 接管 */
+  outline: none;                                  /* 用边框变化代替默认轮廓 */
+  field-sizing: content;                          /* Chrome 123+ / Safari 18 原生自动展高 */
+  min-height: 3em;                                /* 兜底：未支持 field-sizing 时也有最低高度 */
+  transition: border-color 300ms ease;
+  /* 防 textarea 默认字体回退到衬线 */
+  font-feature-settings: 'liga' 0;
+}
+
+/* 占位符：灰，等宽，正体（不要继承潜在的 italic） */
+.forge-input::placeholder {
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-style: normal;
+  opacity: 1;                                     /* Firefox 默认 ~ 0.54，统一拉回 1 */
+}
+
+/* 聚焦态：仅底边变暖红，其他三边维持中性 → 强调色 · 5 / 6 */
+.forge-input:focus,
+.forge-input:focus-visible {
+  border-color: var(--rule);                      /* 上/左/右三边维持原色 */
+  border-bottom-color: var(--accent);             /* 底边变成暖红，唯一的强调点 */
+  outline: none;                                  /* 覆盖第 8 节的全局 focus-visible 轮廓，避免与底边变色叠加 */
+}
+
+/* 提示一行：底部灰字 + 链接黑色加细下划线 */
+.forge-hint {
+  margin-top: var(--space-5);
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.forge-hint a {
+  color: var(--ink);
+  border-bottom: 1px solid var(--rule);
+  transition: border-color 300ms ease;
+}
+.forge-hint a:hover,
+.forge-hint a:focus-visible {
+  border-bottom-color: var(--ink);
+}
+
+
+/* -------------------------------------------------------------------------
+   18. 响应式补丁：移动端
+   - 字段之间从 32px 压到 24px，减少滚动疲劳
+   - 输入框内边距略减
+   ------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  .forge {
+    gap: var(--space-4);
+  }
+  .forge-input {
+    padding: var(--space-2) var(--space-3);
+  }
+}
+
+
+/* =========================================================================
+   阶段 3 · 章三 工具箱（8 张提示词卡片 + 复制按钮 + 阶段条）
+   只增不改：以下样式不动阶段 0 / 1 / 2 已确认的任何规则
+   ========================================================================= */
+
+
+/* -------------------------------------------------------------------------
+   19. 阶段条 .toolbox-stagebar
+   设计意图：横向 4 个分阶段锚点，居中排布。点击平滑滚动到该阶段第一张卡。
+            滚动到某阶段时由 JS 给对应 item 加 .is-active，加一条 2px 黑色下划线。
+            阶段条全程不使用强调色（要求里明确禁止）。
+   ------------------------------------------------------------------------- */
+.toolbox-stagebar {
+  display: flex;
+  flex-wrap: wrap;                              /* 窄屏允许换行 */
+  align-items: stretch;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: var(--space-6) 0;
+  /* 上下加一对极淡分隔，让"阶段条"在视觉上像一截目录条 */
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* 单个阶段标签：纵向 flex，编号 / 中文 / 英文 三行 */
+.toolbox-stagebar__item {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px var(--space-2);
+  color: var(--ink-soft);
+  text-align: center;
+  /* 给底部留出 2px 余地，方便 .is-active 时画下划线不撑高整行 */
+  border-bottom: 2px solid transparent;
+  transition: color 300ms ease, border-color 300ms ease;
+}
+
+/* 编号小字（Fraunces Italic，弱灰） */
+.toolbox-stagebar__no {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--ink-faint);
+  letter-spacing: 0.08em;
+}
+
+/* 中文名（黑体 500，主色） */
+.toolbox-stagebar__name {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 16px;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+}
+
+/* 英文小字（Fraunces Italic，灰） */
+.toolbox-stagebar__en {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--ink-soft);
+  letter-spacing: 0.14em;
+}
+
+/* hover：中文名变重；不动颜色避免与高亮态冲突 */
+.toolbox-stagebar__item:hover .toolbox-stagebar__name,
+.toolbox-stagebar__item:focus-visible .toolbox-stagebar__name {
+  font-weight: 700;
+}
+
+/* 高亮：2px 黑色实线下划线（不用暖红） */
+.toolbox-stagebar__item.is-active {
+  border-bottom-color: var(--ink);
+}
+.toolbox-stagebar__item.is-active .toolbox-stagebar__name {
+  font-weight: 700;
+}
+
+/* 分隔箭头：灰色，等宽，与各项基线对齐 */
+.toolbox-stagebar__sep {
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--ink-faint);
+  user-select: none;
+}
+
+/* 移动端：字号收紧、gap 缩小、允许换行（继承 flex-wrap） */
+@media (max-width: 639px) {
+  .toolbox-stagebar {
+    gap: var(--space-2);
+    padding: var(--space-3) 0;
+    margin: var(--space-5) 0;
+  }
+  .toolbox-stagebar__name {
+    font-size: 14px;
+  }
+  .toolbox-stagebar__no {
+    font-size: 11px;
+  }
+  .toolbox-stagebar__en {
+    font-size: 10px;
+  }
+  .toolbox-stagebar__sep {
+    font-size: 12px;
+  }
+}
+
+
+/* -------------------------------------------------------------------------
+   20. 卡片容器 .toolbox-deck
+   8 张卡纵向排列，卡间 32px。用 grid 统一管间距，避免 margin 折叠等问题。
+   ------------------------------------------------------------------------- */
+.toolbox-deck {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+}
+
+
+/* -------------------------------------------------------------------------
+   21. 提示词卡片 .prompt-card
+   - 白底 + 1px 中性边框
+   - 卡片头：编号 + 阶段标签（两端对齐）
+   - 标题 + 使用场景 + 提示词正文 + 复制按钮
+   ------------------------------------------------------------------------- */
+.prompt-card {
+  position: relative;
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  /* 给锚点跳转时的"顶部偏移"加保险 — 全局已有 scroll-padding-top，
+     这里再加一层 scroll-margin-top 以便深链直达时不被顶条压住 */
+  scroll-margin-top: calc(var(--topbar-height) + var(--space-4));
+}
+
+/* 卡片头：编号（左）+ 阶段标签（右） */
+.prompt-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--rule);          /* 头与正文之间一条淡分隔 */
+}
+
+/* 卡片编号：Fraunces Italic 灰色（不使用暖红，避免与顶部 №档案撞色） */
+.prompt-card__no {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--ink-faint);
+  letter-spacing: 0.06em;
+}
+
+/* 阶段标签：Fraunces Italic 灰，呼应阶段条 */
+.prompt-card__stage {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--ink-soft);
+  letter-spacing: 0.08em;
+}
+
+/* 卡片标题：宋体 700 */
+.prompt-card__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.3;
+  color: var(--ink);
+  margin-top: var(--space-1);
+}
+
+/* 使用场景：黑体常规小字，灰色 */
+.prompt-card__usage {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+/* 提示词正文：等宽 + 暖白底 + 左侧 2px 中性条
+   white-space: pre-wrap 保留原字符（空格、换行皆按字面）+ 自动换行
+   word-break: break-word 兜底防中英混排时撑出横向滚动 */
+.prompt-card__body {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink);
+  background: var(--bg);
+  border-left: 2px solid var(--rule);            /* 不是暖红，保持中性 */
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-2) 0 var(--space-3);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;                              /* 兜底：极端长串也不撑破布局 */
+  /* 关掉 textarea-like 的 user-select 限制（继承默认即可，写出来表态） */
+  user-select: text;
+}
+
+
+/* -------------------------------------------------------------------------
+   22. 复制按钮 .prompt-card__copy
+   按 REQUIREMENTS §6.1：
+   - 默认态：图标 + 文字「复制」，灰色细描边
+   - hover：背景轻微变深 ≈ 4% 黑色
+   - 复制成功：图标切换为 ✓ + 文字「已复制 ✓」，✓ 用暖红（强调色出现位置之一）
+   - 1.8 秒后自动淡回（class 由 JS 负责增减，CSS 只管样式过渡）
+   - 复制失败：图标隐藏，文字提示「复制失败 请手动选择」
+   ------------------------------------------------------------------------- */
+.prompt-card__copy {
+  align-self: flex-end;                          /* 卡片右下角对齐 */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 12px;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  border-radius: 2px;
+  /* "慢" 的过渡：颜色、背景、边框统一 300ms */
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+}
+
+/* hover：背景叠 4% 黑，文字变主色 */
+.prompt-card__copy:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+  color: var(--ink);
+  border-color: var(--ink-faint);
+}
+
+/* 复制图标包裹：保证 SVG 垂直居中 */
+.prompt-card__copy-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  line-height: 1;
+}
+
+/* 默认显示「复制」图标，隐藏「✓」 */
+.prompt-card__copy-svg--done {
+  display: none;
+}
+
+/* 成功态 .is-copied：
+   - 图标切到 ✓ 并用暖红（强调色 · 4 / 6）
+   - 文字由 JS 在 ::before 之外通过状态类显示「已复制 ✓」
+     这里用 content 选择器无法实现跨语言文案 → 直接换 .prompt-card__copy-text 的文字
+     但纯 CSS 改不了 textContent，所以同时给 .is-copied 一个 data-attr-fallback */
+.prompt-card__copy.is-copied .prompt-card__copy-svg--copy {
+  display: none;
+}
+.prompt-card__copy.is-copied .prompt-card__copy-svg--done {
+  display: block;
+  color: var(--accent);                          /* 强调色 · 4 / 6 — ✓ 勾选 */
+}
+.prompt-card__copy.is-copied {
+  /* 仅文字颜色变主色；边框/底色保持中性，避免抢戏 */
+  color: var(--ink);
+  border-color: var(--ink-faint);
+  background-color: transparent;
+}
+
+/* 失败态 .is-failed：图标隐藏（既不是复制也不是 ✓），文字由 JS 改写 */
+.prompt-card__copy.is-failed .prompt-card__copy-svg--copy,
+.prompt-card__copy.is-failed .prompt-card__copy-svg--done {
+  display: none;
+}
+.prompt-card__copy.is-failed {
+  color: var(--ink-soft);
+  border-color: var(--ink-faint);
+}
+
+/* 移动端：卡片内边距略减、按钮自占一行宽度 */
+@media (max-width: 639px) {
+  .prompt-card {
+    padding: var(--space-4);
+  }
+  .prompt-card__title {
+    font-size: 20px;
+  }
+  .prompt-card__body {
+    font-size: 13px;
+    padding: var(--space-3);
+  }
+  .prompt-card__head {
+    /* 编号 / 阶段标签在窄屏依旧两端对齐，但允许换行 */
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+}
+
+
+/* -------------------------------------------------------------------------
+   23. 章四 · 协作流程 · 五步闭环
+   - 单列纵向排布的 5 个 .flow-step（克制、几何、单色）
+   - 第 5 步右下角 ↻ 角标 + 左侧从顶到底的虚线连贯整列，最末一段虚线"回钩"
+   - 视觉冗余：纵列编号 + ↻ 文字行 + CSS 虚线，三重保证"复盘回到起点"
+   - 不使用暖红强调；仅章节编号「四」是暖红
+   ------------------------------------------------------------------------- */
+
+/* 五步纵列容器：负责整体定位，position: relative 让虚线伪元素相对它定位 */
+.flow-cycle {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);                           /* 步骤之间 24px 间距 */
+  margin: var(--space-4) 0;
+  padding-left: var(--space-5);                  /* 左侧留出 32px 给"主干虚线" */
+}
+
+/* 主干虚线：从第 1 步顶部到第 5 步底部的一根纵向虚线
+   - 用 .flow-cycle::before 画
+   - 颜色用 --ink-faint（克制），dashed 1px 虚线
+   - top/bottom 留点 padding 让虚线不顶到边
+   - 视觉作用：把 5 步"连成一根线"，强化"流程"感 */
+.flow-cycle::before {
+  content: '';
+  position: absolute;
+  left: 6px;                                     /* 与圆点同列 */
+  top: 8px;
+  bottom: 8px;
+  width: 0;
+  border-left: 1px dashed var(--ink-faint);
+}
+
+/* 每一步：卡片样式，比 prompt-card 更克制
+   - 1px 实线边框 + 白底
+   - 左上角加一个小圆点（::before）当"节点"，与主干虚线对齐
+   - 内部三段：编号小字 / 步骤名 / 描述 */
+.flow-step {
+  position: relative;
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: var(--space-4) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* 节点圆点：放在 .flow-step 左外侧，覆盖在主干虚线之上
+   - left: -32px 把圆点推到 padding-left 留出的那条主干上
+   - background 实色，确保盖住虚线，形成"线穿过节点"的视觉 */
+.flow-step::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--space-5) + 4px);          /* 与 .flow-cycle::before 同列 */
+  top: var(--space-4);                            /* 与内容顶部对齐 */
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  /* 给一圈底色，让节点从虚线背景里"立"出来 */
+  box-shadow: 0 0 0 3px var(--bg);
+}
+
+/* 编号 + 英文小字（如 "01 / ROUND ONE"）：Fraunces Italic 灰 */
+.flow-step__no {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+}
+
+/* 步骤名：宋体 700，正文级别字号 */
+.flow-step__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+/* 步骤描述：黑体常规，灰色，限制宽度避免过长 */
+.flow-step__desc {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  max-width: 36em;
+}
+
+/* 第 5 步专属：右下角 ↻ 角标，提示"循环回到起点"
+   - 用 ::after 绝对定位
+   - Fraunces Italic，颜色 --ink-faint 克制
+   - 字号偏大，但克制不抢戏 */
+.flow-step--last {
+  /* 给末步右侧留点空间，避免 ↻ 与文字重叠 */
+  padding-right: calc(var(--space-5) + var(--space-4));
+}
+.flow-step--last::after {
+  content: '↻';
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-3);
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--ink-faint);
+}
+
+/* 闭环视觉行：↻ + 文字
+   - 整行轻量、灰、Fraunces Italic 的 ↻ 与黑体说明文字组合
+   - 上下留 24px 间距 */
+.flow-loopback {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) 0;
+  border-top: 1px dashed var(--ink-faint);       /* 与主干虚线呼应：再一次"线"语义 */
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+.flow-loopback__arrow {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--ink-soft);
+}
+.flow-loopback__text {
+  font-family: var(--font-body);
+  font-weight: 400;
+}
+
+/* 章末总结段：与章一的 .chapter-summary-tail 同气质，但本节自起的类名 */
+.flow-summary {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--ink-soft);
+  max-width: 36em;
+}
+
+/* 移动端 (<640px)：缩小左侧主干距离，避免占用太多文字空间 */
+@media (max-width: 639px) {
+  .flow-cycle {
+    padding-left: var(--space-4);                /* 左侧主干移到 24px */
+  }
+  .flow-cycle::before {
+    left: 4px;
+  }
+  .flow-step::before {
+    left: calc(-1 * var(--space-4) + 2px);
+  }
+  .flow-step__name {
+    font-size: 18px;
+  }
+  .flow-step__desc {
+    font-size: 14px;
+  }
+  .flow-step--last {
+    padding-right: var(--space-5);
+  }
+  .flow-step--last::after {
+    font-size: 22px;
+    right: var(--space-3);
+    bottom: var(--space-2);
+  }
+}
+
+
+/* -------------------------------------------------------------------------
+   24. 章五 · 终极版 · 卡片 + 大复制按钮 + slot 视觉提示
+   - .ultimate-card：比 .prompt-card 更"重"一点（顶部留白更大、整体更醒目）
+   - .ultimate-card__head：标题左、复制按钮右，两端对齐
+   - .prompt-card__copy--lg：复用阶段 3 复制按钮，但字号 / padding 加大
+   - .prompt-card__body--ultimate：复用阶段 3 提示词正文，字号 / 行距略放大
+   - [data-forge-slot]：插入的变量位有一点微妙的底部虚线（复制时自动剥离）
+   ------------------------------------------------------------------------- */
+
+.ultimate-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  scroll-margin-top: calc(var(--topbar-height) + var(--space-4));
+}
+
+/* 卡片头：标题左 / 复制按钮右；align-items: center 让按钮与标题中线对齐
+   gap 给中间留出空气；flex-wrap 防止窄屏挤压 */
+.ultimate-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* 标题：宋体 700，比工具箱卡片标题略大 */
+.ultimate-card__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+/* 大尺寸复制按钮：覆盖 .prompt-card__copy 的局部值
+   - 不脱离 flex 末尾对齐（终极卡片头里它本来就在右）
+   - 字号 15px，padding 8px 16px → 比工具箱按钮明显更"醒目" */
+.prompt-card__copy--lg {
+  align-self: auto;                              /* 取消 .prompt-card__copy 的 flex-end */
+  font-size: 15px;
+  padding: 8px 16px;
+  gap: 10px;
+}
+.prompt-card__copy--lg .prompt-card__copy-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* 提示词正文 · 终极版变体：在原 .prompt-card__body 基础上字号 / 行距略放大
+   注意 white-space 仍是 pre-wrap，但 <pre> 单行写入即可整段流式包裹 */
+.prompt-card__body--ultimate {
+  font-size: 15px;
+  line-height: 1.85;
+  padding: var(--space-4) var(--space-4);
+}
+
+/* hint 行：小字、灰、上方留空 */
+.ultimate-card__hint {
+  margin-top: var(--space-3);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+/* [data-forge-slot] 全局样式：让插入的"变量位"在视觉上微微凸出，
+   告诉用户「这里会被你的输入替换」。
+   - 底部 1px 虚线 + 灰色
+   - 颜色稍微比正文重一点（--ink），与周围"正文 token"形成对比
+   - 不使用强调色（避免暖红出现在不该出现的位置）
+   - 复制时 textContent 自动剥离 span 标签，虚线等样式跟随消失 */
+[data-forge-slot] {
+  border-bottom: 1px dashed var(--ink-faint);
+  padding-bottom: 1px;
+  color: var(--ink);
+}
+
+/* 移动端：终极版卡片 padding 略减、标题略小、按钮字号略减以避免换行后过宽 */
+@media (max-width: 639px) {
+  .ultimate-card {
+    padding: var(--space-4);
+  }
+  .ultimate-card__title {
+    font-size: 21px;
+  }
+  .prompt-card__copy--lg {
+    font-size: 14px;
+    padding: 7px 13px;
+  }
+  .prompt-card__body--ultimate {
+    font-size: 13px;
+    padding: var(--space-3);
+  }
+}
+
+
+/* =========================================================================
+   阶段 5 · 侧边目录 + 响应式打磨
+   只增不改：以下所有规则都是新增类名或新断点覆盖；不回头修改阶段 0–4 的代码
+   ========================================================================= */
+
+
+/* -------------------------------------------------------------------------
+   25. 侧边目录 .toc
+   - 默认 display: none，移动 / 平板都看不见
+   - ≥ 1024px 才显示：position: fixed 固定在视口左上角附近
+   - 高亮态用 --ink 黑色 + 2px 黑色左边线（不消耗暖红强调色配额）
+   - ≥ 1440px 超宽屏：进一步向主轴靠近，避免目录飘到屏幕最左
+   ------------------------------------------------------------------------- */
+
+.toc {
+  display: none;                                  /* 默认全断点隐藏 */
+}
+
+@media (min-width: 1024px) {
+  .toc {
+    display: block;
+    position: fixed;
+    /* 顶部条 56px + 48px 气口；保证目录在顶部条下方有呼吸空间 */
+    top: calc(var(--topbar-height) + var(--space-6));
+    left: var(--space-6);                         /* 距视口左侧 48px */
+    z-index: 50;                                  /* 低于顶部条（100），高于正文 */
+    width: 140px;
+    font-size: var(--text-small);
+    color: var(--ink-soft);
+    /* 极少数情况下视口太矮时也允许内部纵向滚（虽不期望 5 项目能撑出来） */
+    max-height: calc(100vh - var(--topbar-height) - var(--space-8));
+    overflow-y: auto;
+    /* 隐藏滚动条但保留功能；纯辅助导航的滚动条会破坏极简感 */
+    scrollbar-width: none;
+  }
+  .toc::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* 顶部 kicker：与各章节的英文 kicker 同气质，但小一号 */
+  .toc__kicker {
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-weight: 500;
+    color: var(--ink-faint);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    margin-bottom: var(--space-3);
+    text-transform: uppercase;
+  }
+
+  /* 列表：去掉 ol 默认编号样式（reset 已 list-style: none），靠左侧竖线当脊柱 */
+  .toc__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--rule);           /* 一条细的竖线作脊柱 */
+  }
+
+  /* 单项：弹性布局，编号（一/二/…）和中文名基线对齐
+     - 左边线默认透明，is-active 时变黑，构成"高亮在哪一项就把脊柱那一段染黑"的视觉
+     - margin-left: -1px 让 2px 黑边盖住父容器的 1px 灰边 */
+  .toc__item {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: 8px 12px;
+    color: var(--ink-faint);
+    text-decoration: none;
+    transition: color 300ms ease, border-color 300ms ease;
+    border-left: 2px solid transparent;
+    margin-left: -1px;
+    line-height: 1.4;
+  }
+
+  /* 编号「一」「二」…：宋体 700，与章节标题里的 .chapter-no 同字族但不染暖红 */
+  .toc__no {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--ink-faint);
+    width: 1em;                                   /* 固定宽度让中文名对齐 */
+  }
+
+  /* 中文名 */
+  .toc__name {
+    font-family: var(--font-body);
+  }
+
+  /* hover：文字颜色变重；不动边线，避免和高亮态冲突 */
+  .toc__item:hover {
+    color: var(--ink);
+  }
+
+  /* 高亮态：当前章节
+     - 文字 + 编号 都用主色 --ink
+     - 左侧 2px 黑实线（明确不使用暖红） */
+  .toc__item.is-active {
+    color: var(--ink);
+    border-left-color: var(--ink);
+  }
+  .toc__item.is-active .toc__no {
+    color: var(--ink);
+  }
+}
+
+/* 超宽屏 ≥ 1440px：让目录靠近主轴左侧，避免被甩到屏幕最左角
+   主轴 720px 居中：左空白 = (100vw - 720) / 2
+   目录宽度 140 + 与主轴 60 间距 → 目录 left = 左空白 - 200
+   这条规则下，1440 屏目录 left ≈ 160px；1920 屏目录 left ≈ 400px。 */
+@media (min-width: 1440px) {
+  .toc {
+    left: calc((100vw - 720px) / 2 - 200px);
+  }
+}
+
+
+/* -------------------------------------------------------------------------
+   26. 响应式打磨（新断点覆盖，不动旧规则）
+   - 在窄屏极小宽度场景下，给某些已存在的元素再加一道保险
+   - 不重构现有规则；只在新增选择器或新增断点里写覆盖
+   ------------------------------------------------------------------------- */
+
+/* 26.1 极窄屏 (< 380px)：避免顶部条三段挤成一团
+   - 在 < 640px 已隐藏 .topbar-nav，但站名 + 编号档案两段在 360 屏上可能溢出
+   - 用 min-width: 0 + overflow hidden 防止溢出造成横向滚动 */
+@media (max-width: 379px) {
+  .topbar-inner {
+    gap: var(--space-2);                          /* 缩到 8px，让两段挤近一点 */
+  }
+  .topbar-archive {
+    /* 极窄屏时让编号档案在必要时换行而不是溢出（white-space: nowrap 已被覆盖） */
+    white-space: normal;
+    line-height: 1.2;
+  }
+  .topbar-title {
+    /* 极窄屏字号再降一点，给档案号让位 */
+    font-size: 13px;
+  }
+}
+
+/* 26.2 移动端 (< 640px)：兜底 — 防止任何 pre 内单词太长撑出横向滚动
+   阶段 3 已设 white-space: pre-wrap + word-break: break-word；
+   这里再补一道 overflow-wrap: anywhere，覆盖某些老 Safari 对 word-break 的不同实现 */
+@media (max-width: 639px) {
+  .prompt-card__body {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* 26.3 桌面端 (≥ 1024px)：当侧边目录出现时，给 main 一点点上方间距 — 不要 padding-left
+   阶段 0 已让 .main flex: 1，主轴 720 居中自然成立；这里不动任何水平偏移
+   仅一处微调：当桌面端时，让 hero 顶部留白略增一点点，配合目录的呼吸 */
+@media (min-width: 1024px) {
+  /* 占位：当前不需要为目录让出额外水平空间，留作未来微调入口 */
+}
+
+
+/* -------------------------------------------------------------------------
+   27. Footer 反馈入口（阶段 6 · F7）
+   - mailto 链接的视觉：等宽字体 + 黑色细下划线 + hover 加重
+   - 刻意不使用强调色 var(--accent)，避免吃光 §7.1 的 6 处强调色配额
+   - JetBrains Mono 呼应「这是机器地址」的语义
+   ------------------------------------------------------------------------- */
+
+/* 27.1 反馈行：让「反馈 / 读后感：」与 mailto 链接同行有合适基线对齐 */
+.footer-feedback-line {
+  /* 复用 .footer-line 的字号 / 颜色 / 行距，这里仅做语义钩子；
+     如未来想给整行偏移或加图标可以在这里挂规则 */
+}
+
+/* 27.2 mailto 链接本体：克制的黑色下划线 */
+.footer-feedback-link {
+  color: var(--ink);                              /* 与正文同黑，不抢色相 */
+  font-family: var(--font-mono);                  /* 等宽字暗示「这是要写信去的地址」 */
+  font-size: 0.95em;                              /* 比中文略小一点，等宽字本身更宽 */
+  text-decoration: none;                          /* 去掉默认下划线 */
+  border-bottom: 1px solid var(--rule);           /* 用极淡的分割线色起步，hover 时再加重 */
+  padding-bottom: 1px;                            /* 让下划线与文字保留 1px 呼吸 */
+  transition: border-color 300ms ease;            /* §7.6 动效原则：所有过渡 ≥ 300ms */
+}
+
+/* 27.3 hover：下划线加重到主文字色，提示「这里可点」 */
+.footer-feedback-link:hover {
+  border-bottom-color: var(--ink);
+}
+
+/* 27.4 键盘聚焦：复用全站 :focus-visible 风格 — 这里只补足下划线状态 */
+.footer-feedback-link:focus-visible {
+  border-bottom-color: var(--ink);
+}
+
+
+/* =========================================================================
+   阶段 7 · 章六 工作台（HTML 结构 + 视觉样式，不含 JS 行为）
+   只增不改：以下样式不动阶段 0–6 已确认的任何规则
+   设计基线：
+   - 章节标题区仍走 .chapter-inner.measure（720px）
+   - 工作台主区独立 .workbench-inner（920px），比正文宽，给 5 轮面板呼吸
+   - 全程仅章节编号「六」吃暖红，其它所有元素禁用 var(--accent)
+   - 状态类名约定：.is-current（当前进行中）/ .is-done（已完成）
+   ========================================================================= */
+
+
+/* -------------------------------------------------------------------------
+   28. 工作台主区宽容器
+   - max-width 920px，比 .measure 的 720 宽出 200px
+   - 与 .measure 走同样的左右安全边 24px
+   - 章节头仍在 .chapter-inner.measure 内（即沿用 720 宽度，与其他章节对齐）
+   ------------------------------------------------------------------------- */
+.workbench-inner {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+  margin-top: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+
+/* -------------------------------------------------------------------------
+   29. 项目头 .workbench-project
+   - 顶部一条 1px 横线分割（与正文 lead 之间的呼吸）
+   - 项目名用 <input> 直接当 H3 视觉：宋体 700 / 22px / 无 border / hover 浅灰下划线
+   - 创建日期 + 进度（5 圆点）一行展示
+   ------------------------------------------------------------------------- */
+.workbench-project {
+  padding-top: var(--space-5);
+  padding-bottom: var(--space-3);
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* 顶部小 kicker：Fraunces Italic 灰，与其他 kicker 一致 */
+.workbench-project__label {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+  letter-spacing: 0.16em;
+  margin-bottom: var(--space-2);
+}
+
+/* 标题行：项目名 input + ✎ 小提示 */
+.workbench-project__title-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+/* 项目名输入框：视觉上是 H3 级标题，行为上是 input
+   - 无 border、透明背景，让它"看起来不是输入框"
+   - 字号 / 字族与章节副标题接近
+   - hover 时底边出现一条 dashed 灰线，告诉用户"这是可编辑的"
+   - focus 时底边变实线（仍走 --ink-faint，不动暖红）*/
+.workbench-project__name {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.3;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dashed transparent;
+  padding: 2px 0;
+  outline: none;
+  transition: border-color 300ms ease;
+}
+.workbench-project__name::placeholder {
+  color: var(--ink-faint);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: italic;
+  opacity: 1;
+}
+.workbench-project__name:hover {
+  border-bottom-color: var(--ink-faint);
+}
+.workbench-project__name:focus,
+.workbench-project__name:focus-visible {
+  border-bottom: 1px solid var(--ink-faint);
+  outline: none;
+}
+
+/* ✎ 小提示：极弱灰色，告诉用户左边那个其实是可编辑的 */
+.workbench-project__edit-hint {
+  color: var(--ink-faint);
+  font-size: 14px;
+  line-height: 1;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+/* meta 行：创建日期 + 分隔点 + 进度 */
+.workbench-project__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+  margin-top: var(--space-1);
+}
+.workbench-project__meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.workbench-project__meta-key {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--ink-faint);
+  letter-spacing: 0.08em;
+}
+.workbench-project__meta-sep {
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.workbench-project__date {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+/* 进度：5 圆点 + "n / 5" 文字 */
+.workbench-project__progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* 单个圆点：默认是空圆 ○，灰
+   - .is-done 实心 ● 黑
+   - .is-current 半实心 ◉ 黑（不动暖红） */
+.workbench-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  font-size: 14px;
+  color: var(--ink-faint);
+  user-select: none;
+  transition: color 300ms ease;
+}
+.workbench-dot.is-done {
+  color: var(--ink);
+}
+.workbench-dot.is-done::before {
+  content: '●';
+}
+.workbench-dot.is-done {
+  font-size: 0;                          /* 隐藏原 ○，由 ::before 提供 ● */
+}
+.workbench-dot.is-done::before {
+  font-size: 14px;
+  line-height: 1;
+}
+.workbench-dot.is-current {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0;
+}
+.workbench-dot.is-current::before {
+  content: '◉';
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* 进度文字："0 / 5" */
+.workbench-project__progress-text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-left: 6px;
+}
+
+
+/* -------------------------------------------------------------------------
+   30. 起手式同步卡 .workbench-forge-sync
+   - 白底 + 1px 边框，与 prompt-card / ultimate-card 同气质
+   - 内部 dl 用 grid 两列：左 dt 8em，右 dd 1fr
+   - dd 默认渲染「—」灰色，由 JS 注入真实值后还是 ink 主色
+   ------------------------------------------------------------------------- */
+.workbench-forge-sync {
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* 卡头：左 kicker + 右"回章二改写"小链接 */
+.workbench-forge-sync__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+}
+.workbench-forge-sync__kicker {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--ink-soft);
+  letter-spacing: 0.16em;
+}
+.workbench-forge-sync__edit {
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 1px;
+  transition: border-color 300ms ease;
+}
+.workbench-forge-sync__edit:hover,
+.workbench-forge-sync__edit:focus-visible {
+  border-bottom-color: var(--ink);
+}
+
+/* dl 描述列表：桌面两列 grid，行间距 12px */
+.workbench-forge-sync__list {
+  display: grid;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+.workbench-forge-sync__row {
+  display: grid;
+  grid-template-columns: 8em 1fr;
+  gap: var(--space-3);
+  align-items: baseline;
+}
+.workbench-forge-sync__row dt {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.workbench-forge-sync__row dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink);
+  word-break: break-word;
+}
+/* dd 为占位「—」时显示更弱的灰 */
+.workbench-forge-sync__val:empty::before,
+.workbench-forge-sync__val[data-empty="true"] {
+  color: var(--ink-faint);
+}
+
+/* hint：与 forge-hint 同气质 */
+.workbench-forge-sync__hint {
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+  line-height: 1.7;
+  margin-top: var(--space-1);
+}
+
+
+/* -------------------------------------------------------------------------
+   31. 5 个轮次面板容器 .workbench-rounds
+   - ol 纵列，轮次卡之间 24px 间距
+   ------------------------------------------------------------------------- */
+.workbench-rounds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+}
+
+
+/* -------------------------------------------------------------------------
+   32. 单个轮次卡 .workbench-round
+   - 白底 + 1px 边框，与 prompt-card 同气质，padding 略小（5 张并排时不至于过空）
+   - 头部：编号 + 标题（含状态 chip）+ hint
+   - 主体：本轮提示词 details（默认折叠） + 两个 textarea + 完成按钮
+   ------------------------------------------------------------------------- */
+.workbench-round {
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  transition: opacity 300ms ease;
+}
+
+/* 头部 */
+.workbench-round__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* 轮次编号（如 "ROUND 01 / 05"）：Fraunces Italic 弱灰 */
+.workbench-round__no {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--ink-faint);
+  letter-spacing: 0.08em;
+}
+
+/* 标题：宋体 700 + 状态 chip。flex 两端对齐 */
+.workbench-round__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 0;
+}
+.workbench-round__name {
+  /* 主名沿用默认主色 */
+}
+
+/* 状态 chip：图标 + 文字。默认（未开始）灰 */
+.workbench-round__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+  transition: color 300ms ease;
+}
+.workbench-round__status-icon {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1;
+}
+.workbench-round__status-text {
+  /* 文字与 icon 基线对齐 */
+}
+
+/* hint：黑体小字灰 */
+.workbench-round__hint {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+
+/* -------------------------------------------------------------------------
+   33. 状态切换 — 由 JS 给 .workbench-round 加 .is-current / .is-done
+   .is-current：当前轮次，状态文字变黑加粗
+   .is-done   ：已完成轮次，状态文字变灰 + hint 上一条删除线（视觉上"已过去"）
+   ------------------------------------------------------------------------- */
+
+/* 进行中 */
+.workbench-round.is-current .workbench-round__status {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* 已完成 */
+.workbench-round.is-done .workbench-round__status {
+  color: var(--ink-soft);
+}
+.workbench-round.is-done .workbench-round__hint {
+  text-decoration: line-through;
+  text-decoration-color: var(--ink-faint);
+  color: var(--ink-faint);
+}
+
+
+/* -------------------------------------------------------------------------
+   34. 本轮提示词 details 折叠 .workbench-round__prompt
+   - 用原生 <details>，默认折叠
+   - summary 内三段：label / meta / 复制按钮，flex 一行
+   - body 是 <pre>，沿用 prompt-card__body 同款外观（等宽 + 暖白底 + 左竖线）
+   ------------------------------------------------------------------------- */
+.workbench-round__prompt {
+  /* details 容器本身只是个语义包装，外观靠 summary / body */
+}
+
+/* summary：去掉浏览器默认三角箭头 */
+.workbench-round__prompt-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  cursor: pointer;
+  list-style: none;            /* Firefox 隐藏默认 disclosure 三角 */
+  outline: none;
+}
+.workbench-round__prompt-summary::-webkit-details-marker {
+  display: none;               /* WebKit 隐藏默认三角 */
+}
+/* 自己画个小三角：右指 ▸，展开时旋转 90° 变 ▾ */
+.workbench-round__prompt-summary::before {
+  content: '▸';
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+  transition: transform 300ms ease;
+  margin-right: 2px;
+  flex-shrink: 0;
+}
+.workbench-round__prompt[open] > .workbench-round__prompt-summary::before {
+  transform: rotate(90deg);
+}
+
+/* 提示词 label（"本轮提示词"）：黑体 500 黑 */
+.workbench-round__prompt-label {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+/* 提示词 meta（"基于 №01 + 起手式"）：Fraunces Italic 灰 */
+.workbench-round__prompt-meta {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--ink-soft);
+  letter-spacing: 0.04em;
+  flex: 1;                      /* 把复制按钮挤到最右 */
+}
+
+/* 复制按钮：复用 .prompt-card__copy，无需重复定义 */
+.workbench-round__copy {
+  align-self: center;
+  margin-left: auto;
+}
+
+/* 提示词正文：复用 prompt-card__body 同款样式
+   注：本阶段 <pre> 内为空（Stage C 才注入），所以这里只定义外观 */
+.workbench-round__prompt-body {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--ink);
+  background: var(--bg);
+  border-left: 2px solid var(--rule);
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-2) 0 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+  min-height: 2.5em;            /* 空 pre 也有视觉占位（防止折叠时看起来奇怪） */
+}
+
+
+/* -------------------------------------------------------------------------
+   35. 轮次内两个 textarea 字段 .workbench-round__fields
+   - 复用 .forge-input 全套样式（等宽 + 聚焦底边暖红）
+   - 此处仅做布局：纵向堆叠 / label + textarea 分组
+   注：textarea 已挂 class="workbench-round__textarea forge-input"，
+       forge-input 提供视觉，workbench-round__textarea 只是语义钩子
+   ------------------------------------------------------------------------- */
+.workbench-round__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.workbench-round__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  cursor: pointer;
+}
+.workbench-round__field-label {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+/* 局部覆盖：在工作台轮次里 textarea 字号略小，行高略紧 */
+.workbench-round__textarea {
+  font-size: 14px;
+}
+
+
+/* -------------------------------------------------------------------------
+   36. 轮次完成按钮 .workbench-round__complete
+   - 主调黑底白字，与 prompt-card__copy 的次级按钮拉开层级
+   - 这是工作台里"主操作"，所以视觉权重要够（但仍不染暖红）
+   ------------------------------------------------------------------------- */
+.workbench-round__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-2);
+}
+
+.workbench-round__complete {
+  background: var(--ink);
+  color: var(--bg);
+  border: 1px solid var(--ink);
+  padding: 10px 20px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+}
+.workbench-round__complete:hover,
+.workbench-round__complete:focus-visible {
+  background: #000;            /* 比 --ink 略深一档 */
+  outline: none;
+}
+/* 已完成态：按钮变灰、禁用（Stage B 会加 disabled 属性，这里同时覆盖样式） */
+.workbench-round.is-done .workbench-round__complete,
+.workbench-round__complete[disabled] {
+  background: var(--ink-faint);
+  color: var(--bg);
+  border-color: var(--ink-faint);
+  cursor: default;
+}
+
+
+/* -------------------------------------------------------------------------
+   37. 底部操作区 .workbench-actions
+   - 顶部 1px 横线分割
+   - 桌面横排（导出 / 清空两个按钮）
+   - 导出按钮主色黑（重要操作），清空按钮灰底灰字（破坏性操作，但 hover 时不染红）
+   ------------------------------------------------------------------------- */
+.workbench-actions {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--rule);
+}
+
+.workbench-actions__export,
+.workbench-actions__clear {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 10px 18px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+}
+
+/* 导出：黑底白字，主操作 */
+.workbench-actions__export {
+  background: var(--ink);
+  color: var(--bg);
+  border: 1px solid var(--ink);
+}
+.workbench-actions__export:hover,
+.workbench-actions__export:focus-visible {
+  background: #000;
+  outline: none;
+}
+
+/* 清空：白底灰边灰字，破坏性操作
+   - hover：边框变重、文字变黑、底色微变（提示"这是要小心的操作"，但不染红）
+   - Stage D 会接二次确认 dialog */
+.workbench-actions__clear {
+  background: transparent;
+  color: var(--ink-soft);
+  border: 1px solid var(--rule);
+}
+.workbench-actions__clear:hover,
+.workbench-actions__clear:focus-visible {
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--ink);
+  border-color: var(--ink-faint);
+  outline: none;
+}
+
+
+/* -------------------------------------------------------------------------
+   38. 响应式补丁：移动端 (< 640px)
+   - 起手式同步卡 dl 切单列（dt 在上、dd 在下）
+   - 轮次卡 padding 减到 24px
+   - 底部操作区切纵列堆叠
+   - 进度 dot 字号略缩
+   - 轮次标题 font-size 略缩
+   ------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  .workbench-inner {
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+  }
+
+  /* 起手式同步卡 dl 切单列 */
+  .workbench-forge-sync__row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .workbench-forge-sync__row dt {
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+
+  /* 项目头标题略小 */
+  .workbench-project__name {
+    font-size: 19px;
+  }
+
+  /* 轮次卡内边距压缩 */
+  .workbench-round {
+    padding: var(--space-4);
+  }
+  .workbench-round__title {
+    font-size: 19px;
+  }
+
+  /* 进度 dot 字号略缩 */
+  .workbench-dot {
+    width: 12px;
+    height: 12px;
+    font-size: 12px;
+  }
+  .workbench-dot.is-done::before,
+  .workbench-dot.is-current::before {
+    font-size: 12px;
+  }
+
+  /* 底部操作区切纵列 */
+  .workbench-actions {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .workbench-actions__export,
+  .workbench-actions__clear {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* 轮次提示词正文字号再降一档（与 prompt-card__body 移动端节奏一致） */
+  .workbench-round__prompt-body {
+    font-size: 12px;
+    padding: var(--space-3);
+    overflow-wrap: anywhere;
+  }
+}
+
+/* 极窄屏 (< 380px)：标题行允许换行，避免状态 chip 把标题挤换行后右浮 */
+@media (max-width: 379px) {
+  .workbench-round__title {
+    gap: var(--space-2);
+  }
+}
+
+
+/* -------------------------------------------------------------------------
+   39. 阶段 7 补丁 · Stage D
+   - (a) 已完成轮次（非当前轮）的字段视觉弱化：opacity 0.65，hover 时恢复
+         不强制折叠（display:none）——用户回看历史轮次的需求高于视觉简洁
+   - (b) 导出 / 清空按钮的成功 / 失败态：复用 .is-copied / .is-failed 思路
+         但 .prompt-card__copy 的样式作用域不覆盖这两个按钮（class 不同），
+         所以这里给 .workbench-actions__* 单独写状态规则
+   - 移动端 (< 640px) 纵列堆叠规则已在 §38 实现，本节不重复
+   ------------------------------------------------------------------------- */
+
+/* (a) 已完成轮次的视觉弱化 ------------------------------------------------ */
+/* 已完成但不是当前轮：把 fields 容器整体调到 65% 不透明，hover 恢复 */
+.workbench-round.is-done:not(.is-current) .workbench-round__fields {
+  opacity: 0.65;
+  transition: opacity 300ms ease;
+}
+.workbench-round.is-done:not(.is-current):hover .workbench-round__fields {
+  opacity: 1;
+}
+
+/* (b) 导出按钮成功态：黑底白字 → 暖红边框 + 暖红文字（与品牌强调色一致）
+   失败态：边框灰红 + 文字深红，但不染整个按钮（避免视觉太重） */
+.workbench-actions__export.is-copied {
+  background: var(--accent, #c8553d);
+  border-color: var(--accent, #c8553d);
+  color: #fff;
+}
+.workbench-actions__export.is-failed {
+  background: transparent;
+  color: var(--accent, #c8553d);
+  border-color: var(--accent, #c8553d);
+}
+
+/* (b) 清空按钮成功态：变深一档（与按钮原本的灰底灰字形成对比）
+   不染暖红 —— 清空是破坏性操作，成功反馈用沉稳的深色，不强调"庆祝感" */
+.workbench-actions__clear.is-copied {
+  background: var(--ink, #1a1a1a);
+  color: var(--bg, #fff);
+  border-color: var(--ink, #1a1a1a);
+}
+
+/* ─── 重构 R1 · 2-tab 顶部条 ─────────────────────────────── */
+
+.topbar-tabs {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.topbar-tab {
+  color: var(--ink-faint);
+  font-size: var(--text-small);
+  text-decoration: none;
+  padding: 4px 0;
+  border-bottom: 1px solid transparent;
+  transition: color 300ms ease, border-color 300ms ease;
+}
+
+.topbar-tab:hover,
+.topbar-tab:focus-visible {
+  color: var(--ink);
+}
+
+.topbar-tab.is-active {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+@media (max-width: 639px) {
+  .topbar-tabs {
+    display: flex;
+    gap: var(--space-3);
+  }
+  .topbar-tab {
+    font-size: 13px;
+  }
+}
+
+
+/* =============================================================================
+   R2 · 主页极简 Hero + 速查抽屉（QUICK · TOOLBOX DRAWER）
+   - 仅追加新规则，不动任何 R1 之前的样式
+   - 适用：index.html（主页工作台版本）。handbook.html 仍用原仪式版 .hero
+   ============================================================================= */
+
+/* ─── R2 · 极简 Hero ─────────────────────────────────────────────────────────
+   主页 Hero 收紧：让用户进站后立刻看到下方的「起手式」表单。
+   宋体 H1 字重 700（不再用 900 的"砸下来"力度），三行 meta / 引用 / 滚动提示
+   全部去掉。
+   --------------------------------------------------------------------------- */
+
+.hero--mini {
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-6);
+  text-align: left;
+}
+
+.hero-title--mini {
+  font-size: clamp(36px, 6vw, 56px);
+  font-weight: 700;            /* 不再用 900 */
+  line-height: 1.2;
+  margin-bottom: var(--space-4);
+}
+
+.hero-lead--mini {
+  font-size: 17px;
+  color: var(--ink-soft);
+  max-width: 56ch;
+  line-height: 1.7;
+}
+
+.hero-lead__link {
+  color: var(--ink);
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+  transition: border-color 300ms ease;
+}
+.hero-lead__link:hover,
+.hero-lead__link:focus-visible {
+  border-bottom-color: var(--ink);
+}
+
+
+/* ─── R2 · 速查抽屉 ─────────────────────────────────────────────────────────
+   结构：<section.chapter--drawer> > <details.drawer> > <div.drawer__body>
+                                                       > <h3.drawer-stage>
+                                                       > <article.drawer-card>
+   - 外层 .drawer 整体折叠（默认 open）
+   - 每张 .drawer-card 内还有 .drawer-card__expand 折叠正文（默认折叠）
+   - 嵌套 <details> 是合法 HTML，浏览器原生支持
+   - 视觉密度比 handbook 工具箱的「完整版」卡片更紧凑：只有阶段标签 + 标题 + 折叠正文 + 复制按钮
+   --------------------------------------------------------------------------- */
+
+.drawer {
+  margin-top: var(--space-4);
+  border: 1px solid var(--rule);
+  background: var(--bg-elevated);
+  border-radius: 2px;
+}
+
+.drawer > .drawer__summary {
+  cursor: pointer;
+  padding: var(--space-4);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  list-style: none;
+  transition: background 300ms ease;
+}
+/* WebKit 默认会渲染一个 ▶ 三角，这里彻底关掉，下面用 ::before 自绘 */
+.drawer > .drawer__summary::-webkit-details-marker { display: none; }
+.drawer > .drawer__summary:hover {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.drawer__summary-text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.drawer__summary-meta {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+/* 展开 / 折叠状态的小三角自绘：用 content 注入字符，避免引入额外 SVG / icon font */
+.drawer[open] > .drawer__summary > .drawer__summary-text::before {
+  content: '▾ ';
+  color: var(--ink-faint);
+  font-family: var(--font-body);
+}
+.drawer:not([open]) > .drawer__summary > .drawer__summary-text::before {
+  content: '▸ ';
+  color: var(--ink-faint);
+  font-family: var(--font-body);
+}
+
+.drawer__body {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+
+/* 阶段分隔小标题（启动 / 执行 / 卡壳 / 复盘） */
+.drawer-stage {
+  font-family: var(--font-accent);
+  font-style: italic;
+  color: var(--ink-faint);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  margin: var(--space-4) 0 var(--space-2);
+  text-transform: uppercase;
+  font-weight: 400;
+}
+.drawer-stage:first-child {
+  margin-top: 0;
+}
+
+/* 单张卡：用顶部细线分隔，第一张无顶线 */
+.drawer-card {
+  border-top: 1px solid var(--rule);
+  padding: var(--space-3) 0;
+}
+.drawer-card:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.drawer-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.drawer-card__no {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-size: 12px;
+  color: var(--ink-faint);
+  min-width: 3em;
+}
+
+.drawer-card__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+  flex: 1;
+}
+
+/* 复制按钮：复用 .prompt-card__copy 的颜色 / 边框 / 过渡，仅做尺寸微调 */
+.drawer-card__copy {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+/* 「查看正文」折叠区 */
+.drawer-card__expand {
+  margin-top: var(--space-2);
+}
+.drawer-card__expand > summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--ink-faint);
+  font-family: var(--font-body);
+  list-style: none;
+  padding: 2px 0;
+  transition: color 300ms ease;
+}
+.drawer-card__expand > summary::-webkit-details-marker { display: none; }
+.drawer-card__expand > summary::before {
+  content: '▸ ';
+  font-family: var(--font-body);
+}
+.drawer-card__expand[open] > summary::before {
+  content: '▾ ';
+}
+.drawer-card__expand > summary:hover {
+  color: var(--ink-soft);
+}
+
+/* 正文 pre：复用 .prompt-card__body 的字体 / 行高，整体收紧
+   注意 .prompt-card__body 在原规则里也命中（class 写在同一个 pre 上），
+   这里的规则后定义、优先级一致 → 我们的字号 / padding 覆盖原 padding */
+.drawer-card__body {
+  font-size: 13px;
+  padding: var(--space-3);
+  margin-top: var(--space-2);
+  background: var(--bg);
+  border-left: 2px solid var(--rule);
+}
+
+/* 移动端 < 640px：复制按钮在标题行换行后自动靠右，避免和标题挤在一起 */
+@media (max-width: 639px) {
+  .drawer-card__copy {
+    margin-left: auto;
+  }
+}
