@@ -2530,3 +2530,88 @@ body {
     margin-left: auto;
   }
 }
+
+
+/* ─── 新功能 · 看懂代码（解读模块）─────────────────────────
+   §D · 一个 textarea + 用 №07 模板自动包出的提示词预览 + 复制按钮
+   字段视觉与起手式（.forge）对齐；输出区视觉与终极版（.ultimate-card）对齐
+   ─────────────────────────────────────────────────────────── */
+
+.explain-field {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.explain-label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+.explain-label__no {
+  font-family: var(--font-accent);
+  font-style: italic;
+  color: var(--ink-faint);
+  font-size: 12px;
+}
+.explain-label__text {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+/* textarea 直接复用 .forge-input（等宽字体 / 聚焦底边暖红 / autosize）
+   只额外把最小高度抬高一些，因为粘代码通常比起手式 4 句话更长 */
+.explain-input {
+  min-height: 9em;
+}
+
+/* 输出卡：视觉接近 .ultimate-card */
+.explain-output {
+  margin-top: var(--space-5);
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule);
+  padding: var(--space-4);
+}
+
+.explain-output__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+.explain-output__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+}
+
+.explain-output__body {
+  /* 已复用 .prompt-card__body 的字体 / 颜色 / 内边距 / 左竖线，这里只控尺寸 */
+  font-size: 13px;
+  max-height: 28em;       /* 预览过长时滚动，不撑爆整页 */
+  overflow-y: auto;
+  margin: 0;
+}
+
+.explain-hint {
+  margin-top: var(--space-4);
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+}
+
+/* 移动端 < 640px：标题与复制按钮换行后保持顺序 */
+@media (max-width: 639px) {
+  .explain-output__copy {
+    margin-left: auto;
+  }
+  .explain-input {
+    min-height: 8em;
+  }
+}

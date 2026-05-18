@@ -69,7 +69,8 @@
       <li><a class="toc__item" href="#forge"           data-toc-target="forge"><span class="toc__no">一</span><span class="toc__name">项目信息</span></a></li>
       <li><a class="toc__item" href="#ultimate"        data-toc-target="ultimate"><span class="toc__no">二</span><span class="toc__name">完整提示词</span></a></li>
       <li><a class="toc__item" href="#workbench"       data-toc-target="workbench"><span class="toc__no">三</span><span class="toc__name">5 轮工作流</span></a></li>
-      <li><a class="toc__item" href="#toolbox-drawer"  data-toc-target="toolbox-drawer"><span class="toc__no">四</span><span class="toc__name">提示词库</span></a></li>
+      <li><a class="toc__item" href="#explain"         data-toc-target="explain"><span class="toc__no">四</span><span class="toc__name">看懂代码</span></a></li>
+      <li><a class="toc__item" href="#toolbox-drawer"  data-toc-target="toolbox-drawer"><span class="toc__no">五</span><span class="toc__name">提示词库</span></a></li>
     </ol>
   </aside>
 
@@ -726,7 +727,81 @@
 
 
     <!-- =====================================================================
-         §D · 提示词库 · LIBRARY（DOM id 仍为 #toolbox-drawer，保持 script.js 钩子）
+         §D · 看懂代码 · EXPLAIN（新增）
+         结构：textarea + 自动用 №07「看懂代码」模板包装 + 复制按钮
+         交互：
+           - input 事件 → 重新拼提示词 → 写 localStorage → 刷新预览
+           - data-copy-target="#explain" 复用 initCopyButtons
+           - 用户内容存在 vibecoding-handbook:explain:v1
+         注意：节内的 <pre data-prompt-body> 不是 8 段提示词之一，正文是
+         CARDS['07']（与 md L74 字节一致）+ 用户输入填进 【贴代码】占位符
+         ===================================================================== -->
+    <section id="explain" class="chapter chapter--explain" aria-labelledby="explain-title">
+      <div class="chapter-inner measure">
+
+        <header class="chapter-head">
+          <p class="chapter-kicker">EXPLAIN · 看懂代码</p>
+          <h2 class="chapter-title" id="explain-title">
+            <span class="chapter-no" aria-hidden="true">四</span>
+            <span class="chapter-name">看懂代码</span>
+          </h2>
+        </header>
+
+        <p class="chapter-lead">
+          贴一段你看不懂的代码 / 报错 / 技术文档，下面自动拼好让 AI 带你逐行拆解的提示词。
+          你的输入保存在浏览器里，下次再来也还在。
+        </p>
+
+        <div class="explain-field">
+          <label class="explain-label" for="explain-input">
+            <span class="explain-label__no">01</span>
+            <span class="explain-label__text">贴你看不懂的内容</span>
+          </label>
+          <textarea
+            id="explain-input"
+            class="explain-input forge-input"
+            data-explain-input
+            rows="6"
+            placeholder="例：function debounce(fn, ms) { let t; return (...args) => { ... } }
+或者一行报错：TypeError: Cannot read property 'map' of undefined
+或者一段你看不懂的 Dockerfile / nginx.conf / package.json"
+            autocomplete="off"
+            spellcheck="false"
+          ></textarea>
+        </div>
+
+        <article class="explain-output">
+          <header class="explain-output__head">
+            <span class="explain-output__title">拼好的提示词（含你贴的内容）</span>
+            <button
+              type="button"
+              class="prompt-card__copy explain-output__copy"
+              data-copy-target="#explain"
+              aria-label="复制 看懂代码的完整提示词"
+            >
+              <span class="prompt-card__copy-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="14" height="14" focusable="false">
+                  <rect x="3.5" y="2.5" width="8" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.2" />
+                  <rect x="5.5" y="4.5" width="8" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.2" />
+                </svg>
+              </span>
+              <span class="prompt-card__copy-text">复制</span>
+            </button>
+          </header>
+          <pre class="explain-output__body prompt-card__body" data-prompt-body></pre>
+        </article>
+
+        <p class="explain-hint">
+          复制后粘到 ChatGPT / Claude / 通义 / 任何 AI 对话窗口即用。
+          AI 会按 №07「看懂代码」的结构给你解释（总体作用 / 输入输出 / 数据流 / 类比 / 5 行重点 / 改动练习）。
+        </p>
+
+      </div>
+    </section>
+
+
+    <!-- =====================================================================
+         §E · 提示词库 · LIBRARY（DOM id 仍为 #toolbox-drawer，保持 script.js 钩子）
          结构：kicker + 暖红「四」 + 中文标题 → 引导短文 →
               <details> 默认展开的大抽屉 → 内含 7 张精简卡（按阶段分组）
          每张卡：编号 + 标题 + 复制按钮 + 折叠的正文 <pre data-prompt-body>
@@ -743,7 +818,7 @@
         <header class="chapter-head">
           <p class="chapter-kicker">LIBRARY · 提示词库</p>
           <h2 class="chapter-title" id="toolbox-drawer-title">
-            <span class="chapter-no" aria-hidden="true">四</span>
+            <span class="chapter-no" aria-hidden="true">五</span>
             <span class="chapter-name">提示词库</span>
           </h2>
         </header>

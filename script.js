@@ -1128,14 +1128,80 @@
   //   - 但为了在 readyState 可能已是 'interactive' / 'complete' 的极端情况下也稳，
   //     这里加一层守护：检测 readyState，已就绪就直接跑。
   // -----------------------------------------------------------------
+  // -----------------------------------------------------------------
+  // 新功能 · 看懂代码（解读模块）
+  //   - localStorage key: vibecoding-handbook:explain:v1（只存一个字符串，用户贴的内容）
+  //   - 用 CARDS['07']（与 md L74 字节一致）作模板
+  //   - 把 №07 提示词里的 【贴代码】占位符替换成用户输入；
+  //     用户没贴东西时保留占位符，让用户看清"这里要填什么"
+  //   - 渲染到 #explain 内的 <pre data-prompt-body>
+  //   - 复制按钮（class="prompt-card__copy" + data-copy-target="#explain"）
+  //     自动被 initCopyButtons 接管，无需新写复制逻辑
+  // -----------------------------------------------------------------
+  var EXPLAIN_STORAGE_KEY = 'vibecoding-handbook:explain:v1';
+  var EXPLAIN_PLACEHOLDER = '【贴代码】';
+
+  function explainSafeRead() {
+    try {
+      var raw = localStorage.getItem(EXPLAIN_STORAGE_KEY);
+      return (typeof raw === 'string') ? raw : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function explainSafeWrite(text) {
+    try {
+      localStorage.setItem(EXPLAIN_STORAGE_KEY, text);
+    } catch (e) {
+      // 隐私模式 / 容量满 / 禁用 cookie → 静默
+    }
+  }
+
+  // 把用户贴的内容塞进 №07 提示词里的 【贴代码】占位符
+  // 用 split-join 避开正则元字符（用户内容里可能有 $ / \ / 等）
+  function composeExplainPrompt(userText) {
+    var content = (userText && userText.trim()) ? userText : EXPLAIN_PLACEHOLDER;
+    // CARDS['07'] 是 №07 看懂代码的原文（与 md L74 字节一致）
+    return CARDS['07'].split(EXPLAIN_PLACEHOLDER).join(content);
+  }
+
+  function initExplain() {
+    // 用属性选择器，避免与 .forge-input / 别处 textarea 冲突
+    var input = document.querySelector('#explain [data-explain-input]');
+    var body  = document.querySelector('#explain [data-prompt-body]');
+    if (!input || !body) return;   // 防御：handbook 页或 DOM 缺失直接 return
+
+    // 1. 从 localStorage 回填
+    var saved = explainSafeRead();
+    if (saved) input.value = saved;
+
+    // 2. 首次渲染预览
+    body.textContent = composeExplainPrompt(saved);
+
+    // 3. 老浏览器没有 field-sizing 时手动调一次高度（与起手式同款逻辑）
+    var supportsFieldSizing = !!(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'));
+    if (!supportsFieldSizing) autosize(input);
+
+    // 4. 绑 input 事件：每次输入就写存储 + 重新渲染预览
+    input.addEventListener('input', function () {
+      var v = input.value;
+      explainSafeWrite(v);
+      body.textContent = composeExplainPrompt(v);
+      if (!supportsFieldSizing) autosize(input);
+    });
+  }
+
+
   function boot() {
     initForge();
     initCopyButtons();
     initStageBar();
-    initToc();   // 阶段 5：侧边目录高亮
-    initLab();   // 阶段 7（Stage B）：工作台 — 必须在 initForge 之后，
-                 // 因为 initForge 已把起手式 textarea 回填并写过一次 localStorage，
-                 // initLab 才能拉到最新的 forge 数据镜像到工作台 dd。
+    initToc();    // 阶段 5：侧边目录高亮
+    initLab();    // 阶段 7（Stage B）：工作台 — 必须在 initForge 之后，
+                  // 因为 initForge 已把起手式 textarea 回填并写过一次 localStorage，
+                  // initLab 才能拉到最新的 forge 数据镜像到工作台 dd。
+    initExplain();// 新功能 · 看懂代码：单独的 textarea + №07 模板预览 + 复制
   }
 
   if (document.readyState === 'loading') {
